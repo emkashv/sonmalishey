@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Сон для малыша</title>
+  <style>
+    * {margin:0; padding:0; box-sizing:border-box; font-weight: bold;}
+    body {font-family: Arial, sans-serif; overflow-x: hidden;}
+
+    /* --- Блок 1 Hero --- */
+    .hero {
+      position: relative;
+      height: 100vh;
+      width: 100%;
+      background: url('https://amiproject1.my.canva.site/_assets/media/2c057da05f8bde9171977e262ac6c46e.png') no-repeat center center/cover;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: white;
+      z-index: 1;
+      background-size: cover;
+    }
+    .hero h3 { margin: 20px; font-size: 1.5rem; }
+    .hero h1 { margin: 40px; font-size: 3rem; max-width: 500px; }
+
+    /* overlay */
+    .overlay, .img-overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+      z-index: 9;
+    }
+    .overlay.active, .img-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* карточка в раскрытом виде */
+    .service-card.expanded {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 80%;
+      max-width: 600px;
+      height: auto;
+      max-height: 80vh;
+      transform: translate(-50%, -50%) scale(1);
+      z-index: 10;
+      border-radius: 20px;
+      background: white;
+      transition: all 0.5s ease;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+
+    .service-card .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: #4b0082;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 11;
+    }
+    .service-card.expanded .close-btn { display: flex; }
+
+    /* --- Блок About --- */
+    .section-about {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 80px 10%;
+      background: linear-gradient(135deg, #d8b4fe 20%, #fde68a 80%);
+      color: #4b0082;
+      min-height: 100vh;
+      gap: 40px;
+    }
+    .about-left { width: 35%; text-align: center; }
+    .about-left img {
+      width: 100%;
+      max-width: 280px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+    }
+    .about-right { flex: 1; display: flex; flex-direction: column; gap: 40px; }
+
+    /* --- Блок 2 (розовая секция) --- */
+    .section-pink {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 10%;
+      background: #f8c8dc;
+      min-height: 100vh;
+      gap: 40px;
+    }
+    .section-pink .img-left {
+      width: 40%;
+      border-radius: 20px;
+      opacity: 0;
+      transform: translateX(-50px);
+    }
+    .section-pink .text-right {
+      flex: 1;
+      text-align: left;
+    }
+    .section-pink h2 { font-size: 2rem; margin-bottom: 20px; color: #333; }
+    .typing { font-size: 1.1rem; color: #444; line-height: 1.6; }
+
+    /* --- Галерея --- */
+    .pink-gallery {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 20px;
+    }
+    .pink-gallery img {
+      width: 220px;
+      height: 320px;
+      object-fit: cover;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    .pink-gallery img:hover {
+      transform: scale(1.05);
+    }
+
+    /* увеличенная картинка */
+    .expanded-img {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      max-height: 80vh;
+      max-width: 90vw;
+      transform: translate(-50%, -50%) scale(1);
+      border-radius: 20px;
+      z-index: 10;
+      display: none;
+      transition: all 0.4s ease;
+      object-fit: contain;
+    }
+    .expanded-img.active {
+      display: block;
+    }
+    .close-img-btn {
+      position: fixed;
+      top: 30px;
+      right: 30px;
+      background: #4b0082;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      z-index: 11;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .close-img-btn.active {display: flex;}
+
+    /* --- Блок "Мои услуги" --- */
+    .section-yellow {
+      background: #fffbe8;
+      text-align: center;
+      padding: 100px 20px;
+    }
+    .section-yellow h2 {
+      font-size: 2.5rem;
+      color: #4b0082;
+      margin-bottom: 40px;
+    }
+    .service-btn {
+      background: #fcd34d;
+      color: #4b0082;
+      padding: 15px 45px;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.35s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+    /* --- FAQ (восстановленный оригинал) --- */
+    .section-faq {
+      background: #b4e0f4;
+      color: #4b0082;
+      padding: 100px 10%;
+      text-align: center;
+    }
+    .section-faq h2 {
+      font-size: 2.5rem;
+      margin-bottom: 50px;
+      color: #4b0082;
+      background: white;
+      display: inline-block;
+      padding: 10px 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    .faq-container {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .faq-item {
+      background: rgba(255,255,255,0.8);
+      margin-bottom: 20px;
+      padding: 20px 25px;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.4s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      opacity: 0;
+      transform: translateY(50px);
+    }
+    .faq-item:hover {
+      background: white;
+    }
+    .faq-question {
+      font-size: 1.2rem;
+      color: #4b0082;
+    }
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s ease;
+      color: #333;
+      font-weight: normal;
+      margin-top: 10px;
+    }
+    .faq-item.active .faq-answer {
+      max-height: 500px;
+    }
+
+    @media(max-width: 768px){
+      .section-about {flex-direction: column; align-items: center; text-align: center;}
+      .section-pink {text-align: center;}
+      .section-pink .img-left {width: 80%;}
+      .pink-gallery img {width: 45%; height: 240px;}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="overlay"></div>
+  <div class="img-overlay"></div>
+
+  <!-- Hero -->
+  <section class="hero" style="background-position: 80% 50%;">
+    <h3></h3>
+    <h1>Сон малыша начинается здесь</h1>
+  </section>
+
+  <!-- About -->
+  <section class="section-about">
+    <div class="about-left">
+      <h4>Зинаида Ахундова</h4>
+      <p>Консультант по сну малышей</p>
+      <img src="zina.jpg" alt="Zinaida">
+    </div>
+    <div class="about-right">
+      <div>
+        <h5>Обо мне</h5>
+        <p>Меня зовут Зина, я сертифицированный консультант по детскому сну уже 3-й год.</p>
+      </div>
+      <div>
+        <p>Прошла обучение в одной из самых лучших школ подготовки консультантов по сну Baby Sleep. Ежемесячно прохожу повышение квалификации, различные супервизии, чтобы быть максимально полезной для мам.</p>
+      </div>
+      <div>
+        <p>Мой путь начался с работы над сном моего собственного ребенка, где я обучила своего ребенка засыпать самостоятельно и спать всю ночь без пробуждений.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Розовая секция -->
+  <section class="section-pink">
+    
+    <div class="text-right">
+      <h2>Сон для малыша. Спокойствие для мамы</h2>
+      <p class="typing">Сон малыша — это не только его здоровье и развитие, но и ваше спокойствие, силы и радость...</p>
+    </div>
+
+    <!-- Галерея -->
+    <div class="pink-gallery">
+      <img src="IMG_1769.JPG" alt="photo1">
+      <img src="IMG_1772.JPG" alt="photo2">
+      <img src="IMG_1771.JPG" alt="photo3">
+      <img src="IMG_1770.JPG" alt="photo4">
+    </div>
+  </section>
+
+  <!-- увеличенное изображение -->
+  <img class="expanded-img" id="expandedImg" src="" alt="">
+  <button class="close-img-btn" id="closeImgBtn">✕</button>
+
+  <!-- Мои услуги -->
+  <section class="section-yellow">
+    <h2>Мои услуги</h2>
+    <button class="service-btn" onclick="window.location.href='services.html'">Смотреть</button>
+  </section>
+
+  <!-- FAQ восстановленный -->
+  <section class="section-faq">
+    <h2>Вопросы и ответы</h2>
+    <div class="faq-container">
+      <div class="faq-item">
+        <div class="faq-question">Как наладить режим сна?</div>
+        <div class="faq-answer">Регулярность — ключ. Важно укладывать малыша примерно в одно и то же время, соблюдать спокойную атмосферу перед сном и исключить чрезмерную стимуляцию.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Нужно ли кормить ночью?</div>
+        <div class="faq-answer">Это зависит от возраста малыша. В первые месяцы — да, но со временем можно плавно переходить к полному ночному сну без кормлений.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Почему ребёнок просыпается ночью?</div>
+        <div class="faq-answer">Причины разные: переутомление, неудобная температура, скачок роста, новые навыки. Главное — не паниковать и анализировать, что изменилось в последнее время.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Как быстро усадить малыша спать?</div>
+        <div class="faq-answer">Создайте ритуал сна: купание, лёгкая музыка, затемнение комнаты, отсутствие гаджетов. Малыши любят предсказуемость.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question">Как понять, что пора спать?</div>
+        <div class="faq-answer">Малыш начинает тереть глаза, зевать, теряет интерес к игрушкам, становится капризным — это сигналы усталости. Важно не пропустить их.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    gsap.to(".hero", {scrollTrigger:{trigger:".hero",start:"top top",scrub:1},backgroundPosition:"50% 120%"});
+
+    gsap.utils.toArray('.img-left').forEach(el=>{
+      gsap.fromTo(el,{opacity:0,x:-50},{opacity:1,x:0,duration:1,scrollTrigger:{trigger:el,start:"top 90%"}});
+    });
+
+    gsap.utils.toArray('.faq-item').forEach(el=>{
+      gsap.to(el,{scrollTrigger:{trigger:el,start:"top 90%"},opacity:1,y:0,duration:1});
+    });
+
+    document.querySelectorAll('.faq-item').forEach(item=>{
+      item.addEventListener('click',()=>item.classList.toggle('active'));
+    });
+
+    // Галерея увеличение
+    const galleryImgs=document.querySelectorAll('.pink-gallery img');
+    const expandedImg=document.getElementById('expandedImg');
+    const overlay=document.querySelector('.img-overlay');
+    const closeBtn=document.getElementById('closeImgBtn');
+
+    galleryImgs.forEach(img=>{
+      img.addEventListener('click',()=>{
+        expandedImg.src=img.src;
+        expandedImg.classList.add('active');
+        overlay.classList.add('active');
+        closeBtn.classList.add('active');
+      });
+    });
+
+    const closeImage=()=>{
+      expandedImg.classList.remove('active');
+      overlay.classList.remove('active');
+      closeBtn.classList.remove('active');
+    };
+    closeBtn.addEventListener('click',closeImage);
+    overlay.addEventListener('click',closeImage);
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
